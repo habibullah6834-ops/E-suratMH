@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Surat - Operator Sekolah</title>
+    <!-- Memuat Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Font Inter --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Terapkan font Inter sebagai default */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Sembunyikan bilah gulir untuk Webkit (Chrome, Safari) */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        /* Sembunyikan bilah gulir untuk Firefox */
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE dan Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100"> <!-- Latar belakang gradien yang lebih cerah --><div class="flex h-screen" x-data="{ isModalOpen: false }">
+        <!-- ===== Sidebar ===== --><aside class="z-20 hidden w-64 overflow-y-auto bg-white shadow-xl md:block flex-shrink-0">
+            <div class="py-4 text-gray-500">
+                <!-- Logo/Judul Aplikasi --><a class="ml-6 text-2xl font-bold text-blue-700 hover:text-blue-800 transition-colors duration-200" href="#">
+                    E-ARSIP
+                </a>
+                
+                <!-- Daftar Menu --><ul class="mt-6">
+                    <!-- Menu Beranda --><li class="relative px-6 py-3">
+                        <span id="nav-beranda-indicator" class="hidden absolute inset-y-0 left-0 w-1 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-tr-lg rounded-br-lg" aria-hidden="true"></span>
+                        <a id="nav-beranda" class="nav-link inline-flex items-center w-full text-sm font-semibold text-gray-600 transition-colors duration-150 hover:text-blue-700" href="#" onclick="showPage('page-beranda', this)">
+                            <!-- Ikon Beranda (SVG) --><svg class="w-5 h-5" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor">
+                                <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                            </svg>
+                            <span class="ml-4">Beranda</span>
+                        </a>
+                    </li>
+                    
+                    <!-- Menu Dropdown Surat Menyurat --><li class="relative px-6 py-3" x-data="{ open: false }">
+                        <button class="nav-link inline-flex items-center justify-between w-full text-sm font-semibold text-gray-600 transition-colors duration-150 hover:text-blue-700" @click="open = !open" aria-haspopup="true">
+                            <span class="inline-flex items-center">
+                                <!-- Ikon Surat (SVG) --><svg class="w-5 h-5" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                                <span class="ml-4">Surat Menyurat</span>
+                            </span>
+                            <!-- Ikon Panah Dropdown (SVG) --><svg class="w-4 h-4" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20" :class="{'rotate-180': open, 'rotate-0': !open}">
+                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                        <!-- Submenu Dropdown --><template x-if="open">
+                            <ul x-transition:enter="transition-all ease-in-out duration-300" 
+                                x-transition:enter-start="opacity-0 max-h-0" 
+                                x-transition:enter-end="opacity-100 max-h-48" 
+                                x-transition:leave="transition-all ease-in-out duration-300" 
+                                x-transition:leave-start="opacity-100 max-h-48" 
+                                x-transition:leave-end="opacity-0 max-h-0" 
+                                class="p-2 mt-2 space-y-2 overflow-hidden text-sm font-medium text-gray-500 rounded-md shadow-inner bg-blue-50" 
+                                aria-label="Surat Menyurat">
+                                <li class="px-2 py-1 transition-colors duration-150 hover:text-blue-700">
+                                    <a id="nav-surat-masuk" class="w-full" href="#" onclick="showPage('page-surat-masuk', this)">Surat Masuk</a>
+                                </li>
+                                <li class="px-2 py-1 transition-colors duration-150 hover:text-blue-700">
+                                    <a id="nav-surat-keluar" class="w-full" href="#" onclick="showPage('page-surat-keluar', this)">Surat Keluar</a>
+                                </li>
+                            </ul>
+                        </template>
+                    </li>
+
+                     <!-- Menu Pengaturan Admin (di Sidebar) --><li class="relative px-6 py-3">
+                        <span id="nav-admin-indicator" class="hidden absolute inset-y-0 left-0 w-1 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-tr-lg rounded-br-lg" aria-hidden="true"></span>
+                        <a id="nav-admin" class="nav-link inline-flex items-center w-full text-sm font-semibold text-gray-600 transition-colors duration-150 hover:text-blue-700" href="#" onclick="showPage('page-admin', this)">
+                            <!-- Ikon Pengaturan (SVG) --><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <span class="ml-4">Pengaturan Admin</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Konten Utama --><div class="flex flex-col flex-1 w-full">
+            <!-- ===== Header ===== --><header class="z-10 py-4 bg-gradient-to-r from-white to-blue-50 shadow-lg"> <!-- Header dengan gradien --><div class="container flex items-center justify-between h-full px-6 mx-auto text-blue-600">
+                    <!-- Tombol Buka Sidebar (Mobile) --><button class="p-1 mr-5 -ml-1 rounded-md md:hidden focus:outline-none focus:shadow-outline-purple" @click="toggleSideMenu" aria-label="Menu">
+                        <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                    
+                    <!-- Search Input --><div class="flex justify-center flex-1 lg:mr-32">
+                        <div class="relative w-full max-w-xl mr-6 focus-within:text-blue-500">
+                            <div class="absolute inset-y-0 flex items-center pl-2">
+                                <svg class="w-4 h-4" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                            <input class="w-full pl-8 pr-2 text-sm text-gray-700 placeholder-gray-500 bg-blue-50 border border-blue-200 rounded-md focus:placeholder-gray-400 focus:bg-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-200 form-input" type="text" placeholder="Cari surat..." aria-label="Cari">
+                        </div>
+                    </div>
+
+                    <!-- Tombol Admin (Pojok Kanan Atas) --><ul class="flex items-center flex-shrink-0 space-x-6">
+                        <li class="relative">
+                            <button id="admin-menu-button" class="flex items-center align-middle rounded-full focus:shadow-outline-blue focus:outline-none" aria-label="Account" aria-haspopup="true">
+                                <span class="mr-2 text-sm font-medium text-gray-700 hidden md:block">Hi, Operator</span>
+                                <!-- Ikon Admin/User (SVG) --><svg class="w-8 h-8 rounded-full text-blue-700 bg-blue-100 p-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"></path></svg>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </header>
+
+            <!-- ===== Konten Halaman Utama ===== --><main class="h-full overflow-y-auto p-6"> <!-- Tambahkan padding ke main content --><div class="container px-6 mx-auto grid">
+                    
+                    <!-- === Halaman Beranda (Default) === --><div id="page-beranda" class="page-content">
+                        <h2 class="my-6 text-3xl font-bold text-gray-800">
+                            Dashboard E-Arsip
+                        </h2>
+                        
+                        <!-- Ringkasan Statistik (Cards) --><div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-4">
+                            <!-- Card Surat Masuk --><div class="flex items-center p-5 bg-gradient-to-r from-blue-400 to-indigo-500 text-white rounded-xl shadow-lg transform hover:scale-105 transition duration-300 ease-in-out">
+                                <div class="p-3 mr-4 bg-white bg-opacity-30 rounded-full">
+                                    <!-- Ikon Surat Masuk (SVG) --><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                                        <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="mb-1 text-sm font-medium">
+                                        Surat Masuk (Bulan Ini)
+                                    </p>
+                                    <p class="text-2xl font-bold">
+                                        125
+                                    </p>
+                                </div>
+                            </div>
+                            <!-- Card Surat Keluar --><div class="flex items-center p-5 bg-gradient-to-r from-green-400 to-teal-500 text-white rounded-xl shadow-lg transform hover:scale-105 transition duration-300 ease-in-out">
+                                <div class="p-3 mr-4 bg-white bg-opacity-30 rounded-full">
+                                    <!-- Ikon Surat Keluar (SVG) --><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11.69a1 1 0 00-1-1H4a1 1 0 00-1 1v3.882l-1.955.559a1 1 0 00-1.169-1.409l7-14zM10 8.429l.943 1.886A1 1 0 0011.857 11h3.286a1 1 0 001-1v-3.882l1.955-.559a1 1 0 001.169-1.409l-7-14a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l1.955.559V10a1 1 0 001 1h3.143a1 1 0 00.914-.571L10 8.43z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="mb-1 text-sm font-medium">
+                                        Surat Keluar (Bulan Ini)
+                                    </p>
+                                    <p class="text-2xl font-bold">
+                                        78
+                                    </p>
+                                </div>
+                            </div>
+                            <!-- Card Perlu Disposisi --><div class="flex items-center p-5 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-xl shadow-lg transform hover:scale-105 transition duration-300 ease-in-out">
+                                <div class="p-3 mr-4 bg-white bg-opacity-30 rounded-full">
+                                    <!-- Ikon Disposisi (SVG) --><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
+                                        <path fill-rule="evenodd" d="M4 5a2 2 0 012-2h8a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="mb-1 text-sm font-medium">
+                                        Perlu Disposisi
+                                    </p>
+                                    <p class="text-2xl font-bold">
+                                        15
+                                    </p>
+                                </div>
+                            </div>
+                            <!-- Card Total Surat --><div class="flex items-center p-5 bg-gradient-to-r from-purple-400 to-pink-500 text-white rounded-xl shadow-lg transform hover:scale-105 transition duration-300 ease-in-out">
+                                <div class="p-3 mr-4 bg-white bg-opacity-30 rounded-full">
+                                    <!-- Ikon Total Surat (SVG) --><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
+                                        <path fill-rule="evenodd" d="M4 5a2 2 0 012-2h8a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="mb-1 text-sm font-medium">
+                                        Total Surat
+                                    </p>
+                                    <p class="text-2xl font-bold">
+                                        203
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Aksi Cepat --><div class="flex space-x-4 mb-8">
+                             <button @click="isModalOpen = true" class="flex items-center justify-between px-6 py-3 text-base font-medium leading-5 text-white transition-colors duration-150 bg-blue-600 border border-transparent rounded-lg active:bg-blue-700 hover:bg-blue-700 focus:outline-none focus:shadow-outline-blue transform hover:scale-105">
+                                <!-- Ikon Tambah (SVG) --><svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd"></path></svg>
+                                Tambah Surat Masuk
+                            </button>
+                             <button class="flex items-center justify-between px-6 py-3 text-base font-medium leading-5 text-white transition-colors duration-150 bg-green-600 border border-transparent rounded-lg active:bg-green-700 hover:bg-green-700 focus:outline-none focus:shadow-outline-green transform hover:scale-105">
+                                <!-- Ikon Buat (SVG) --><svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"></path></svg>
+                                Buat Surat Keluar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- === Halaman Surat Masuk === --><div id="page-surat-masuk" class="page-content hidden">
+                        <div class="flex justify-between items-center my-6">
+                            <h2 class="text-3xl font-semibold text-gray-800">
+                                Data Surat Masuk
+                            </h2>
+                            <button @click="isModalOpen = true" class="px-5 py-2 text-base font-medium leading-5 text-white transition-colors duration-150 bg-blue-600 border border-transparent rounded-lg active:bg-blue-700 hover:bg-blue-700 focus:outline-none focus:shadow-outline-blue">
+                                Tambah Surat Masuk
+                            </button>
+                        </div>
+                        
+                        <!-- Tabel Data --><div class="w-full overflow-hidden rounded-lg shadow-xl border border-gray-200">
+                            <div class="w-full overflow-x-auto">
+                                <table class="w-full whitespace-no-wrap">
+                                    <thead>
+                                        <tr class="text-xs font-semibold tracking-wide text-left text-gray-700 uppercase border-b bg-blue-50">
+                                            <th class="px-4 py-3">No. Agenda</th>
+                                            <th class="px-4 py-3">Tanggal Terima</th>
+                                            <th class="px-4 py-3">No. Surat</th>
+                                            <th class="px-4 py-3">Pengirim</th>
+                                            <th class="px-4 py-3">Perihal</th>
+                                            <th class="px-4 py-3">Status</th>
+                                            <th class="px-4 py-3">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y">
+                                        <!-- Contoh Baris Data --><tr class="text-gray-700 hover:bg-gray-50">
+                                            <td class="px-4 py-3 text-sm">001/MASUK/X/2025</td>
+                                            <td class="px-4 py-3 text-sm">28-10-2025</td>
+                                            <td class="px-4 py-3 text-sm">123/DISDIK/2025</td>
+                                            <td class="px-4 py-3 text-sm">Dinas Pendidikan Kota</td>
+                                            <td class="px-4 py-3 text-sm">Undangan Rapat Koordinasi</td>
+                                            <td class="px-4 py-3 text-xs">
+                                                <span class="px-2 py-1 font-semibold leading-tight text-yellow-800 bg-yellow-200 rounded-full">
+                                                    Perlu Disposisi
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-sm space-x-2">
+                                                <button class="text-blue-600 hover:text-blue-800 font-medium">Lihat</button>
+                                                <button class="text-green-600 hover:text-green-800 font-medium">Disposisi</button>
+                                            </td>
+                                        </tr>
+                                        <tr class="text-gray-700 hover:bg-gray-50">
+                                            <td class="px-4 py-3 text-sm">002/MASUK/X/2025</td>
+                                            <td class="px-4 py-3 text-sm">27-10-2025</td>
+                                            <td class="px-4 py-3 text-sm">456/VENDOR/2025</td>
+                                            <td class="px-4 py-3 text-sm">PT. Citra Pustaka</td>
+                                            <td class="px-4 py-3 text-sm">Penawaran Buku Pelajaran</td>
+                                            <td class="px-4 py-3 text-xs">
+                                                <span class="px-2 py-1 font-semibold leading-tight text-green-800 bg-green-200 rounded-full">
+                                                    Sudah Diarsipkan
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-sm space-x-2">
+                                                <button class="text-blue-600 hover:text-blue-800 font-medium">Lihat</button>
+                                                <button class="text-gray-500 cursor-not-allowed font-medium">Disposisi</button>
+                                            </td>
+                                        </tr>
+                                        <tr class="text-gray-700 hover:bg-gray-50">
+                                            <td class="px-4 py-3 text-sm">003/MASUK/X/2025</td>
+                                            <td class="px-4 py-3 text-sm">25-10-2025</td>
+                                            <td class="px-4 py-3 text-sm">789/KEC/2025</td>
+                                            <td class="px-4 py-3 text-sm">Kecamatan XYZ</td>
+                                            <td class="px-4 py-3 text-sm">Permohonan Data Siswa</td>
+                                            <td class="px-4 py-3 text-xs">
+                                                <span class="px-2 py-1 font-semibold leading-tight text-red-800 bg-red-200 rounded-full">
+                                                    Belum Diproses
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-sm space-x-2">
+                                                <button class="text-blue-600 hover:text-blue-800 font-medium">Lihat</button>
+                                                <button class="text-green-600 hover:text-green-800 font-medium">Disposisi</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- === Halaman Surat Keluar === --><div id="page-surat-keluar" class="page-content hidden">
+                        <div class="flex justify-between items-center my-6">
+                            <h2 class="text-3xl font-semibold text-gray-800">
+                                Data Surat Keluar
+                            </h2>
+                            <button class="px-5 py-2 text-base font-medium leading-5 text-white transition-colors duration-150 bg-green-600 border border-transparent rounded-lg active:bg-green-700 hover:bg-green-700 focus:outline-none focus:shadow-outline-green" onclick="showPage('page-surat-keluar', document.getElementById('nav-surat-keluar'))">
+                                Buat Surat Keluar
+                            </button>
+                        </div>
+                        
+                        <!-- Tabel Data --><div class="w-full overflow-hidden rounded-lg shadow-xl border border-gray-200">
+                            <div class="w-full overflow-x-auto">
+                                <table class="w-full whitespace-no-wrap">
+                                    <thead>
+                                        <tr class="text-xs font-semibold tracking-wide text-left text-gray-700 uppercase border-b bg-green-50">
+                                            <th class="px-4 py-3">No. Agenda</th>
+                                            <th class="px-4 py-3">Tanggal Surat</th>
+                                            <th class="px-4 py-3">No. Surat</th>
+                                            <th class="px-4 py-3">Tujuan</th>
+                                            <th class="px-4 py-3">Perihal</th>
+                                            <th class="px-4 py-3">Status</th>
+                                            <th class="px-4 py-3">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y">
+                                        <!-- Contoh Baris Data --><tr class="text-gray-700 hover:bg-gray-50">
+                                            <td class="px-4 py-3 text-sm">001/KELUAR/X/2025</td>
+                                            <td class="px-4 py-3 text-sm">29-10-2025</td>
+                                            <td class="px-4 py-3 text-sm">SKL/050/XI/2025</td>
+                                            <td class="px-4 py-3 text-sm">Orang Tua Siswa Kls XII</td>
+                                            <td class="px-4 py-3 text-sm">Undangan Pengambilan Ijazah</td>
+                                            <td class="px-4 py-3 text-xs">
+                                                <span class="px-2 py-1 font-semibold leading-tight text-blue-800 bg-blue-200 rounded-full">
+                                                    Terkirim
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-sm space-x-2">
+                                                <button class="text-blue-600 hover:text-blue-800 font-medium">Lihat</button>
+                                                <button class="text-yellow-600 hover:text-yellow-800 font-medium">Edit</button>
+                                            </td>
+                                        </tr>
+                                        <tr class="text-gray-700 hover:bg-gray-50">
+                                            <td class="px-4 py-3 text-sm">002/KELUAR/X/2025</td>
+                                            <td class="px-4 py-3 text-sm">28-10-2025</td>
+                                            <td class="px-4 py-3 text-sm">PENG-001/X/2025</td>
+                                            <td class="px-4 py-3 text-sm">PT. Bintang Jaya</td>
+                                            <td class="px-4 py-3 text-sm">Pemesanan Alat Tulis</td>
+                                            <td class="px-4 py-3 text-xs">
+                                                <span class="px-2 py-1 font-semibold leading-tight text-purple-800 bg-purple-200 rounded-full">
+                                                    Draft
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-sm space-x-2">
+                                                <button class="text-blue-600 hover:text-blue-800 font-medium">Lihat</button>
+                                                <button class="text-yellow-600 hover:text-yellow-800 font-medium">Edit</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- === Halaman Admin === --><div id="page-admin" class="page-content hidden">
+                        <h2 class="my-6 text-3xl font-semibold text-gray-800">
+                            Pengaturan Admin
+                        </h2>
+                        <div class="p-6 bg-white rounded-lg shadow-xl border border-gray-200">
+                            <p class="text-gray-700 text-lg mb-4">
+                                Kelola akun, pengguna, dan preferensi aplikasi Anda di sini.
+                            </p>
+                            <ul class="mt-4 space-y-3">
+                                <li><a href="#" class="text-blue-600 hover:text-blue-800 hover:underline text-lg font-medium transition-colors duration-200">Manajemen Profil Pengguna</a></li>
+                                <li><a href="#" class="text-blue-600 hover:text-blue-800 hover:underline text-lg font-medium transition-colors duration-200">Ganti Kata Sandi</a></li>
+                                <li><a href="#" class="text-blue-600 hover:text-blue-800 hover:underline text-lg font-medium transition-colors duration-200">Pengaturan Notifikasi Email</a></li>
+                                <li><a href="#" class="text-blue-600 hover:text-blue-800 hover:underline text-lg font-medium transition-colors duration-200">Manajemen Pengguna & Hak Akses (untuk Superadmin)</a></li>
+                            </ul>
+                            <div class="mt-8 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 rounded-lg">
+                                <p class="font-medium">Peringatan:</p>
+                                <p class="text-sm">Perubahan di halaman ini dapat memengaruhi fungsionalitas sistem secara keseluruhan. Pastikan Anda memahami setiap opsi sebelum melakukan perubahan.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ===== Modal Tambah Surat Masuk ===== -->
+    <div
+        x-show="isModalOpen"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed inset-0 z-30 flex items-center justify-center w-full h-full bg-black bg-opacity-50"
+        style="display: none;"
+    >
+        <!-- Modal Content -->
+        <div
+            @click.stop
+            x-show="isModalOpen"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 transform scale-90"
+            x-transition:enter-end="opacity-100 transform scale-100"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="opacity-100 transform scale-100"
+            x-transition:leave-end="opacity-0 transform scale-90"
+            class="w-full max-w-lg p-6 bg-white rounded-xl shadow-2xl overflow-hidden"
+        >
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between pb-3 border-b">
+                <h3 class="text-2xl font-semibold text-gray-800">Tambah Surat Masuk</h3>
+                <button @click="isModalOpen = false" class="p-1 rounded-full text-gray-500 hover:bg-gray-200 hover:text-gray-800 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body (Form) -->
+            <div class="py-6">
+                <form action="#" method="POST" class="space-y-4">
+                    <!-- No. Agenda -->
+                    <div>
+                        <label for="no_agenda" class="block text-sm font-medium text-gray-700">No. Agenda</label>
+                        <input type="text" id="no_agenda" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Contoh: 001/MASUK/X/2025">
+                    </div>
+
+                    <!-- Tanggal Terima -->
+                    <div>
+                        <label for="tgl_terima" class="block text-sm font-medium text-gray-700">Tanggal Terima</label>
+                        <input type="date" id="tgl_terima" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    </div>
+
+                    <!-- No. Surat -->
+                    <div>
+                        <label for="no_surat" class="block text-sm font-medium text-gray-700">No. Surat</label>
+                        <input type="text" id="no_surat" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Contoh: 123/DISDIK/2025">
+                    </div>
+
+                    <!-- Pengirim -->
+                    <div>
+                        <label for="pengirim" class="block text-sm font-medium text-gray-700">Pengirim</label>
+                        <input type="text" id="pengirim" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Contoh: Dinas Pendidikan Kota">
+                    </div>
+
+                    <!-- Perihal -->
+                    <div>
+                        <label for="perihal" class="block text-sm font-medium text-gray-700">Perihal</label>
+                        <textarea id="perihal" rows="3" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Contoh: Undangan Rapat Koordinasi"></textarea>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="flex items-center justify-end pt-4 border-t space-x-3">
+                <button @click="isModalOpen = false" type="button" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors">
+                    Batal
+                </button>
+                <button @click="isModalOpen = false" type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                    Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- ===== Akhir Modal ===== -->
+
+    <!-- Memuat Alpine.js untuk interaktivitas dropdown --><script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js" defer></script>
+
+    <script>
+        // Fungsi untuk berpindah halaman (Single Page Application palsu)
+        function showPage(pageId, navElement) {
+            // 1. Sembunyikan semua konten halaman
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => {
+                page.classList.add('hidden');
+            });
+
+            // 2. Tampilkan halaman yang dipilih
+            const activePage = document.getElementById(pageId);
+            if (activePage) {
+                activePage.classList.remove('hidden');
+            }
+
+            // 3. Atur status aktif pada link navigasi
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                // Hapus kelas aktif dari link
+                link.classList.remove('text-blue-700', 'font-bold');
+                link.classList.add('text-gray-600');
+
+                // Sembunyikan semua indikator aktif
+                const indicatorId = link.id + '-indicator';
+                const indicator = document.getElementById(indicatorId);
+                if (indicator) {
+                    indicator.classList.add('hidden');
+                }
+            });
+
+            // Tambahkan style aktif ke elemen yang diklik
+            if (navElement) {
+                navElement.classList.remove('text-gray-600');
+                navElement.classList.add('text-blue-700', 'font-bold');
+                
+                // Tampilkan indikator aktif (garis gradien di kiri)
+                const indicatorId = navElement.id + '-indicator';
+                const indicator = document.getElementById(indicatorId);
+                if (indicator) {
+                    indicator.classList.remove('hidden');
+                }
+            }
+        }
+
+        // Set halaman default saat dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('page-beranda', document.getElementById('nav-beranda'));
+        });
+    </script>
+
+</body>
+</html>
+
+
